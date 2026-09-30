@@ -1,7 +1,9 @@
 const { models } = require('../libs/sequelize')
 
 const find = () => {
-  const sales = models.Sales.findAll()
+  const sales = models.Sales.findAll({
+    raw: true
+  })
   return sales
 }
 
