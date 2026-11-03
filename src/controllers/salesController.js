@@ -83,6 +83,7 @@ const createMultiple = async ( req , res , next ) => {
         margen: sale.margen,
         idListPrice: sale.idListPrice,
         descLp: sale.descLp,
+        costoPromedio: sale.costoPromedio,
       })
     }
     res.status(201).json({
@@ -137,6 +138,7 @@ const replaceSales = async (req, res, next) => {
       margen: sale.margen,
       idListPrice: sale.idListPrice,
       descLp: sale.descLp,
+      costoPromedio: sale.costoPromedio,
     }));
 
     // 4. Inserción masiva en lote (Bulk Create) en una sola consulta

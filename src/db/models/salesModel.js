@@ -101,6 +101,11 @@ const SalesSchema = {
     type: DataTypes.STRING,
     allowNull: false,
     field: 'description_list_price'
+  },
+  costoPromedio: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    field: 'costo_promedio'
   }
 }
 
