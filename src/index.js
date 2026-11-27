@@ -5,6 +5,7 @@ const bodyParser = require('body-parser')
 const routerApi = require("./v1/routes");
 const { errorHandler, boomErrorHandler, ormErrorHandler } = require('./middlewares/errorHandler')
 const { config } = require("./config/config");
+const iniciarVentasJob = require("../src/jobs/salesJob");
 
 const { port, host } = config;
 
@@ -34,6 +35,14 @@ app.use(boomErrorHandler)
 app.use(errorHandler)
 
 // Iniciar servidor en un host y puerto
-app.listen(port, host, () => {
+app.listen(port, host, async () => {
   console.log(`Server on http://${host}:${port}`);
+
+  // Iniciar caché y programación diaria del inventario
+  try {
+    await iniciarVentasJob();
+    console.log("Servicio de caché de ventas iniciado.");
+  } catch (error) {
+    console.error("Error iniciando servicio de inventario:", error);
+  }
 });
