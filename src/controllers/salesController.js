@@ -20,6 +20,7 @@ const findAllSales = async (req, res, next) => {
       data
     }) */
   } catch (error) {
+    console.log(error)
     next(error)
   }
 }
@@ -231,7 +232,10 @@ const replaceSales = async (req, res, next) => {
 
   } catch (error) {
     // 6. Si ocurre cualquier error, revertimos el borrado y la inserción
-    await transaction.rollback();
+    // Solo hacer rollback si la transacción no ha finalizado
+    if (transaction && !transaction.finished) {
+      await transaction.rollback();
+    }
     console.log(error)
     console.error('Error en replaceSales:', error.message);
     next(error);

@@ -20,19 +20,31 @@ const cargarCache = async () => {
   try {
     const contenido = await fs.readFile(CACHE_FILE, "utf8");
 
+    if (!contenido || !contenido.trim()) {
+      console.warn("El archivo de caché de ventas está vacío.");
+      return null;
+    }
+
     saleCache = JSON.parse(contenido);
 
     console.log(
-      `Ventas cargado desde archivo: ${saleCache.tama} registros`
+      `Ventas cargadas desde archivo: ${saleCache.tama} registros`
     );
 
     return saleCache;
 
   } catch (error) {
-    if (error.code !== "ENOENT") {
+    if (error.code === "ENOENT") {
+      console.log("No existe archivo de caché de ventas.");
+    } else if (error instanceof SyntaxError) {
+      console.error(
+        "El archivo sales.json está incompleto o tiene JSON inválido."
+      );
+    } else {
       console.error("Error leyendo archivo de ventas:", error);
     }
 
+    saleCache = null;
     return null;
   }
 };
