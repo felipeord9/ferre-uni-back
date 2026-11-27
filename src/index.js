@@ -11,12 +11,6 @@ const { port, host } = config;
 
 const app = express();
 
-// Se declaran las opciones de cors
-/* let corsOptions = {
-  origin: 'https://pedidos.granlangostino.net:5515',
-  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
-}  */
-
 // Configuraciones de la aplicación
 app.use(bodyParser.json({limit: '100mb'}));
 app.use(cors())
