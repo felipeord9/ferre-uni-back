@@ -191,39 +191,18 @@ const replaceSales = async (req, res, next) => {
     }));
 
     // 4. Inserción masiva en lote (Bulk Create) en una sola consulta
-    const info = await models.Sales.bulkCreate(formattedData, { transaction });
+    await models.Sales.bulkCreate(formattedData, { transaction });
 
     // 5. ⚠️ CONFIRMAMOS LA TRANSACCIÓN (Sin esto, la BD deshace todos los cambios)
     await transaction.commit();
 
-    //6. Actualizamos la cache de ventas
-    // Validar respuesta
-    if (!Array.isArray(info)) {
-      throw new Error("La consulta no devolvió un arreglo válido.");
-    }
+    // 6. Borramos los registros nuevos de la cache
+    fs.writeFile(CACHE_FILE, "");
+    fs.writeFile(TEMP_FILE, "");
+    console.log('cache borrada')
 
-    // Construir resultado
-    const resultado = {
-      status: "OK",
-      tama: info.length,
-      data: info,
-      updatedAt: new Date().toISOString()
-    };
-
-    // Crear carpeta si no existe
-    await fs.mkdir(CACHE_DIR, {
-      recursive: true
-    });
-    
-    // Guardar archivo temporal
-    await fs.writeFile(
-      TEMP_FILE,
-      JSON.stringify(resultado),
-      "utf8"
-    );
-
-    // Reemplazar archivo anterior
-    await fs.rename(TEMP_FILE, CACHE_FILE);
+    // 7. Iniciamos el servicio de 
+    await SalesCacheService.actualizarCache();
 
     return res.status(201).json({
       message: 'Ventas reemplazadas exitosamente',
